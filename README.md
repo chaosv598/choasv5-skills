@@ -7,13 +7,18 @@
 | 技能 | 说明 | 触发场景 |
 |---|---|---|
 | [typora-mermaid](skills/typora-mermaid/SKILL.md) | Typora 兼容的 Mermaid 保守语法 | 在 Typora（或未知/旧渲染器）里查看的 .md 中画 Mermaid 图 |
+| [openeuler-kernel-ci](skills/openeuler-kernel-ci/SKILL.md) | openEuler CI/CD 单 PR 流水线分析：Jenkins console + bot 评论 → 3 项指标 + 完整时间线 JSON | 分析 openEuler 仓库（kernel / iSulad / A-Tune / stratovirt / bishengjdk-8 等）某条 PR 的 CI 耗时、定位瓶颈阶段 |
+
+> `openeuler-kernel-ci` 使用前需要 GitCode Access Token（用户自备，不在 skill 内），从 https://gitcode.com/settings/tokens 申请 `read_api` 即可。
 
 ## 目录结构
 
 ```
 skills/
   <skill-name>/
-    SKILL.md        # frontmatter(name, description) + 正文
+    SKILL.md        # frontmatter(name, description) + 正文（必需）
+    *.py / *.sh     # 可选：skill 配套脚本
+    *.md            # 可选：support docs / 示例输出
 ```
 
 ## 怎么用
