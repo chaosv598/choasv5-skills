@@ -8,8 +8,12 @@
 |---|---|---|
 | [typora-mermaid](skills/typora-mermaid/SKILL.md) | Typora 兼容的 Mermaid 保守语法 | 在 Typora（或未知/旧渲染器）里查看的 .md 中画 Mermaid 图 |
 | [openeuler-kernel-ci](skills/openeuler-kernel-ci/SKILL.md) | openEuler CI/CD 单 PR 流水线分析：Jenkins console + bot 评论 → 3 项指标 + 完整时间线 JSON | 分析 openEuler 仓库（kernel / iSulad / A-Tune / stratovirt / bishengjdk-8 等）某条 PR 的 CI 耗时、定位瓶颈阶段 |
+| [vllm-ascend-recipe-nightly](skills/vllm-ascend-recipe-nightly/SKILL.md) | vLLM-Ascend Recipe overlay 与 Nightly SIT 用例的开发、校验和 CI 排障 | 新增/修改 Recipe 或 Nightly 用例、本地渲染校验、排查 Recipe/Nightly PR CI |
+| [vllm-ascend-nightly-dashboard](skills/vllm-ascend-nightly-dashboard/SKILL.md) | vLLM-Ascend Nightly 性能仪表盘：4 个 recipe case 的真实 Actions 数据、Recipe/SIT 回退、硬件/失败原因、可离线打开的页面与完整构建/刷新代码 | 生成/更新 Nightly 性能看板，分析 A2/A3/A5、Qwen3.6/Qwen4 的 run、失败和基线变化，扩展 run/stage |
 
 > `openeuler-kernel-ci` 使用前需要 GitCode Access Token（用户自备，不在 skill 内），从 https://gitcode.com/settings/tokens 申请 `read_api` 即可。
+>
+> `vllm-ascend-nightly-dashboard` 的页面可直接打开；刷新 `logs/` 和 metadata 需要已登录的 `gh` CLI，日志不入库。
 
 ## 目录结构
 

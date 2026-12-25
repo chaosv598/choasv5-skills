@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- SPDX-FileCopyrightText: Copyright contributors to the vLLM-Ascend project -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vLLM-Ascend Nightly Performance</title>
+  <meta name="description" content="Daily performance dashboard for the vLLM-Ascend recipe-based Nightly benchmarks">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" aria-label="vLLM-Ascend Nightly Performance">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19V5"></path>
+          <path d="M4 19h16"></path>
+          <path d="M8 15v-3"></path>
+          <path d="M12 15V8"></path>
+          <path d="M16 15v-5"></path>
+          <path d="M20 15v-7"></path>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>vLLM-Ascend Nightly Performance</strong>
+        <small>Recipe-based Nightly · Ascend A2 / A3-560T / A5 · real runs with failure reasons</small>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <span id="demoBadge" class="pill pill-demo" hidden>Demo data</span>
+      <div class="updated">
+        <span class="updated-label">Data updated</span>
+        <strong id="lastUpdated">—</strong>
+      </div>
+      <button id="refreshBtn" class="btn btn-primary" type="button" title="Reload data/dashboard.json">
+        <span class="btn-icon" aria-hidden="true">⟳</span> Refresh
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div id="loadError" class="callout callout-error" hidden></div>
+
+  <section id="globalStats" class="stats-row" aria-label="Summary"></section>
+  <section id="attentionPanel" class="attention-panel" aria-label="Needs attention" hidden></section>
+
+  <section class="section-head">
+    <div>
+      <h2>Recipe Nightly cases</h2>
+      <p class="muted">绿=Recipe 直通 · 黄=回退 SIT 通过/重试恢复 · 红=失败。hover 状态胶囊看原因，同一天多次执行可切换视图。</p>
+    </div>
+  </section>
+  <section id="caseCards" class="case-cards" aria-label="Nightly cases"></section>
+
+  <section id="caseHead" class="card case-head"></section>
+
+  <nav class="tabs" id="tabs" aria-label="Dashboard views">
+    <button class="tab" data-tab="overview" type="button">Overview</button>
+    <button class="tab" data-tab="metrics" type="button">Metrics</button>
+    <button class="tab" data-tab="runs" type="button">Runs</button>
+    <button class="tab" data-tab="data" type="button">Data</button>
+    <span class="tabs-spacer"></span>
+    <label class="range-label">Range
+      <select id="rangeSelect" class="select">
+        <option value="7">Last 7 days</option>
+        <option value="14">Last 14 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">All history</option>
+      </select>
+    </label>
+    <label class="range-label">Display
+      <select id="groupMode" class="select">
+        <option value="daily" selected>每日主点</option>
+        <option value="all">全部尝试</option>
+      </select>
+    </label>
+  </nav>
+
+  <section id="tab-overview" class="tab-pane" aria-label="Overview"></section>
+  <section id="tab-metrics" class="tab-pane" aria-label="Metrics" hidden></section>
+  <section id="tab-runs" class="tab-pane" aria-label="Runs" hidden></section>
+  <section id="tab-data" class="tab-pane" aria-label="Data" hidden></section>
+</main>
+
+<footer class="footer">
+  <span>vLLM-Ascend · Nightly performance watch</span>
+  <span id="footerSource" class="muted"></span>
+</footer>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+<div id="runModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="runModalTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="runModalTitle">Run details</h3>
+        <p id="runModalSub" class="muted"></p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close">✕</button>
+    </div>
+    <div id="runModalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="data/dashboard.js"></script>
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

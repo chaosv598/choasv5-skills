@@ -1,0 +1,7 @@
+# Job logs are fetched on demand; never commit the large raw Actions logs.
+dashboard/logs/
+
+# Python / editor caches
+__pycache__/
+*.pyc
+.chrome-profile/
