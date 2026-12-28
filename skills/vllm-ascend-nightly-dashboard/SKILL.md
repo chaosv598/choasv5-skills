@@ -24,6 +24,7 @@ Actions 运行打包成一个可离线打开的静态仪表盘，并附上构建
 
 ## 先看哪里
 
+- 在线看板：<https://chaosv598.github.io/choasv5-skills/>
 - 单文件直接打开：`dashboard/dist/vllm-ascend-nightly-dashboard.html`
 - 本地服务：
 
@@ -33,26 +34,31 @@ Actions 运行打包成一个可离线打开的静态仪表盘，并附上构建
   # http://127.0.0.1:8090/
   ```
 
-- 当前快照结论与待办：`references/snapshot-2026-12-25.md`
+- 当前快照结论与待办：`references/snapshot-2026-12-28.md`
+- 2026-12-25 旧快照：`references/snapshot-2026-12-25.md`
 - 页面、字段、构建命令的完整说明：`dashboard/README.md`
 - 新 run 的采集、分类和提交步骤：`references/refresh-runbook.md`
 
-## 当前快照（2026-12-25）
+## 当前快照（2026-12-28）
 
-随仓库交付的快照为 **47 条 run、8 个日期（2026-12-18 至 2026-12-25，北京时间）**，
-`demo: false`。页面把 status 分成三种颜色：绿色 Recipe 直通、黄色 Recipe 失败后
-SIT 回退通过、红色失败/取消/启动异常。
+随仓库交付的快照为 **62 条 run、11 个日期（2026-12-18 至 2026-12-28，北京时间）**，
+`demo: false`；24 绿 / 7 黄 / 31 红。页面把 status 分成三种颜色：绿色 Recipe 直通、
+黄色 Recipe 失败后 SIT 回退通过、红色失败/取消/启动异常。
 
-- **A2 Qwen3.8**：11 条，7 绿 / 3 黄 / 1 红；12/22 Recipe 拉取 read timeout、
-  12/24 HTTP 503 均回退 SIT 通过；12/21 的 OTT 342.33 是异常高值。
-- **A3 DeepSeek-V4-Flash**：10 条；PR #27381 改 `kv-cache-dtype=auto` 后，12/22 起
-  6 轮 Recipe 直通；12/24 有一次启动阶段失败但无指标。
-- **A5 Qwen3.6**：11 条全红；`QuantFlashAttn` EZ1009（CANN P253 / Ascend950DT）
-  持续复现，Recipe 和 SIT 都失败，没有可用性能数据。
-- **A5 Qwen4 PD**：15 条，1 绿 / 14 红；12/19 Daily 950DT 通过；12/22 的 950DT
-  1P1D Recipe 在旧基线下仍有多项不达标，SIT 回退因 runner k8s 中断未完成；
-  12/22–25 有多轮约 2h 取消。PR #28094（12/24）已重标定 1P1D 基线并关闭 SIT
-  Decode static kernel，但新基线后的第一轮结果还没出现。
+- **A2 Qwen3.8**：14 条，9 绿 / 4 黄 / 1 红；12/25、12/27 Recipe 直通；12/28
+  Recipe 拉取 read timeout 后回退 SIT 通过（12/22、12/24 也各有一次超时/503）。
+  12/21 的 OTT 342.33 是异常高值。
+- **A3 DeepSeek-V4-Flash**：13 条，8 绿 / 3 黄 / 2 红；PR #27381 后 Recipe 在
+  12/27 继续直通；12/24 与 12/26 各一次基础设施失败（12/26 为节点端口
+  60000/60001 冲突），均无指标。
+- **A5 Qwen3.6**：16 条，3 绿 / 13 红；12/25 傍晚至 12/26 三次 Recipe 直通
+  （950DT，OTT 185–198），12/27–28 再次报 `QuantFlashAttn` EZ1009。12/25
+  ops-transformer/FlashInfer 包刷新、12/26 回退与结果时间上相关，需继续确认；
+  另有 scheduled 抢占取消未入表。
+- **A5 Qwen4 PD**：19 条，4 绿 / 15 红；#28094 重标定后，12/25 Daily 与
+  12/27 两轮 950DT Recipe 直通；12/26 一次 950DT 运行在
+  `aclnnGenericBlockSparseAttention` 上 dtype/format 失败（与包刷新窗口重合），
+  12/26 回退后恢复。更早的 950PR/950DT 失败仍以旧基线历史状态保留在 run 中。
 
 > 过时即改：每次刷新快照时，同步更新这一节、`references/snapshot-<date>.md` 和
 > `dashboard/README.md` 的当前快照段，或者至少新增一份带日期的 reference。
@@ -76,6 +82,13 @@ node scripts/test_dashboard.js                  # DOM 冒烟测试
   `--refresh-meta`、`--refresh-logs`。
 - 新增 run、升级基线、改 `RUN_SPECS`、更新 `CASE_NOTES` / `EVENTS` 的完整步骤见
   `references/refresh-runbook.md`。
+
+## 部署
+
+仓库根目录 `.github/workflows/nightly-dashboard.yml` 在 dashboard 文件变化或手动
+触发时，把 `dashboard/` 作为 GitHub Pages 站点发布，地址为
+<https://chaosv598.github.io/choasv5-skills/>。它只发布已提交的静态页面/数据，
+**不会自动发现或归类新 run**；数据更新仍按上面的快照刷新流程重建、提交后触发。
 
 ## 数据模型与解读要点
 
@@ -102,9 +115,10 @@ node scripts/test_dashboard.js                  # DOM 冒烟测试
    测试的尝试 + Qwen4 Daily 对照；纯抢占取消、A3 Daily 成功等没有全部纳入。
    旧的 `build_data.py` 与 `workflow/perf_dashboard.yml` 仍是 demo/live 逻辑，
    **没有**接入 `build_real_dashboard.py`。
-2. **Qwen4 的历史基线尚未切换。** 当前 `data/dashboard.json` 里 Qwen4 的指标基线
-   仍是 #28094 之前的值，以便历史 run 的状态和图表基线一致；第一次加入
-   post-#28094 run 时，要同步修改 Qwen4 的基础指标基线（见 refresh-runbook）。
+2. **Qwen4 基线已切换，历史 run 仍按旧基线留档。** `data/dashboard.json` 里
+   Qwen4 的当前指标基线已更新为 #28094 的新值（`prefill_16k` 21000 等），
+   12/25 起的 Recipe 通过结果按新基线展示；12/25 之前 run 的 issue/status 仍保留
+   当时的旧基线语境。
 3. **原始 job log 不在仓库里。** 需要联网和 `gh` 权限；不要把 `dashboard/logs/`
    下的日志、token 或私有数据提交进仓库。
 4. 目前页面依赖本仓库内的 `dashboard/` 静态资源，不依赖 CDN；生产发布时不要把

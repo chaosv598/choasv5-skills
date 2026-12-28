@@ -67,12 +67,15 @@ Qwen4 的 SIT 回退在 2h 取消或 runner 中断前未完成）。`metrics_pha
 - A2：`Recipe preparation failed: HTTP Error 503` 或 read timeout → 回退 SIT；
   若镜像缺 `nightly_recipe.py` 或 checkpoint 损坏则红。
 - A3：Recipe 启动 `VllmConfig`/`FP8_ATTENTION` 失败后回退；PR #27381 后正常
-  走 Recipe。`RuntimeError: cancelled` 的尝试归类为基础设施/取消，不给绿。
-- A5 Qwen3.6：`aclnnQuantFlashAttn ... SoC ascend950 verification failed`
-  （CANN P253 线索）时 Recipe/SIT 都红；不要因为 job 结束就标绿。
+  走 Recipe。`RuntimeError: cancelled`/节点端口冲突归类为基础设施，不给绿。
+- A5 Qwen3.6：`aclnnQuantFlashAttn ... SoC ascend950 verification failed` 时
+  Recipe/SIT 都红；12/25–26 曾在 fed-8 上 Recipe 通过，12/26 回退
+  ops-transformer/FlashInfer 后又在 fed-1 失败——要同时记录镜像包版本和节点池。
 - A5 Qwen4：旧基线下的 `Benchmark failed: ... verification failed` 是
-  `perf_below_baseline`；SIT 未完成的标 `incomplete`；2h 取消/抢占用
-  `phase` 和 `issue` 说明；`get_arch` 失败用 `infra_node`。
+  `perf_below_baseline`；#28094 后按新基线 Recipe 通过；SIT 未完成的标
+  `incomplete`；2h 取消/抢占用 `phase` 和 `issue` 说明；`get_arch` 失败用
+  `infra_node`。12/25 包刷新窗口的 `aclnnGenericBlockSparseAttention`
+  dtype/format 失败应标 `operator_regression` 并记录镜像 commit。
 - **job conclusion 不能单独当结果**：例如 12/22 的 Qwen4 job 结论是 success，
   但 pytest 日志只有 Recipe failure、SIT 没有最终结果，应标红并在 issue 里写明。
 
@@ -87,7 +90,7 @@ _spec(
     "159707459675",
     "red",
     "旧基线下 Recipe 性能不达标（prefill_16k 22,468 / e2e_16k 1,424）；SIT 回退同样偏低，约 2h 取消",
-    action="等待 #28094 新基线复测；关注 2h testcase 超时",
+    action="关注 2h testcase 超时；#28094 新基线已生效（12/25 起 Recipe 通过）",
     failure_class="perf_below_baseline",
     recipe_result="fail",
     sit_result="incomplete",
@@ -123,10 +126,11 @@ python scripts/sync_snapshot_inputs.py
 ## 5. 更新指标基线
 
 case/metric 的基础定义在 `data/dashboard.json`，`build_real_dashboard.py`
-只替换 runs，不修改 metrics。Qwen4 在 #28094 前的基线仍保留在当前快照中
-（`prefill_16k.itt`.baseline=25233.33 等），以保证历史 run 状态与图表一致。
+只替换 runs，不修改 metrics。Qwen4 的 base metrics 已在 2026-12-28 随第一个
+post-#28094 快照更新为新基线（如 `prefill_16k.itt`.baseline=21000.00）；2026-12-25
+之前的 run 仍保留当时的旧基线 issue/status 语境。
 
-首次加入 post-#28094 run 时，至少修改以下字段，然后重建：
+本次实际修改的 Qwen4 基线（保留作下一次对照）：
 
 | metric key | old baseline | new baseline |
 | --- | ---: | ---: |

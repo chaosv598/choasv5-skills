@@ -75,8 +75,19 @@ console.log("case cards html length:", elements["caseCards"].innerHTML.length);
 console.log("attention html length:", elements["attentionPanel"].innerHTML.length);
 console.log("head contains status pill:", elements["caseHead"].innerHTML.includes("pill-"));
 if (!elements["caseCards"].innerHTML.includes("data-tip")) throw new Error("missing data-tip tooltip on status pill");
-if (!elements["attentionPanel"].innerHTML.includes("Qwen3.6")) throw new Error("attention panel missing Qwen3.6");
-if (!elements["attentionPanel"].innerHTML.includes("Qwen4")) throw new Error("attention panel missing Qwen4");
+const expectedAttention = cases.filter((c) => {
+  const runs = (c.runs || []).slice().sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  const latest = runs[runs.length - 1];
+  return latest && latest.status !== "green";
+});
+for (const c of expectedAttention) {
+  if (!elements["attentionPanel"].innerHTML.includes(c.short_name)) {
+    throw new Error(`attention panel missing ${c.id}`);
+  }
+}
+if (!expectedAttention.length && !elements["attentionPanel"].hidden) {
+  throw new Error("attention panel should be hidden when all latest runs are green");
+}
 
 // Exercise every case + every tab through the registered click listeners.
 for (const c of cases) {
