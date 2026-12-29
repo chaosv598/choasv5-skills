@@ -14,7 +14,7 @@
 > `openeuler-kernel-ci` 使用前需要 GitCode Access Token（用户自备，不在 skill 内），从 https://gitcode.com/settings/tokens 申请 `read_api` 即可。
 >
 > `vllm-ascend-nightly-dashboard` 的页面可直接打开；刷新 `logs/` 和 metadata 需要已登录的 `gh` CLI，日志不入库。
-> 在线看板：<https://chaosv598.github.io/choasv5-skills/>（2026-12-28 快照）。
+> 在线看板：<https://chaosv598.github.io/choasv5-skills/>（2026-12-29 快照）。
 
 ## 目录结构
 

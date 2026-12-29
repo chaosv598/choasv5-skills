@@ -1,7 +1,7 @@
 # 刷新 / 扩展 Runbook
 
 以下路径以 skill 根目录为准；页面与构建细节见 `../dashboard/README.md`，当前快照
-结论见 `snapshot-2026-12-25.md`。
+结论见 `snapshot-2026-12-29.md`。
 
 ## 0. 前置条件
 

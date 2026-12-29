@@ -34,31 +34,33 @@ Actions 运行打包成一个可离线打开的静态仪表盘，并附上构建
   # http://127.0.0.1:8090/
   ```
 
-- 当前快照结论与待办：`references/snapshot-2026-12-28.md`
+- 当前快照结论与待办：`references/snapshot-2026-12-29.md`
+- 2026-12-28 旧快照：`references/snapshot-2026-12-28.md`
 - 2026-12-25 旧快照：`references/snapshot-2026-12-25.md`
 - 页面、字段、构建命令的完整说明：`dashboard/README.md`
 - 新 run 的采集、分类和提交步骤：`references/refresh-runbook.md`
 
-## 当前快照（2026-12-28）
+## 当前快照（2026-12-29）
 
-随仓库交付的快照为 **62 条 run、11 个日期（2026-12-18 至 2026-12-28，北京时间）**，
-`demo: false`；24 绿 / 7 黄 / 31 红。页面把 status 分成三种颜色：绿色 Recipe 直通、
+随仓库交付的快照为 **67 条 run、12 个日期（2026-12-18 至 2026-12-29，北京时间）**，
+`demo: false`；27 绿 / 7 黄 / 33 红。页面把 status 分成三种颜色：绿色 Recipe 直通、
 黄色 Recipe 失败后 SIT 回退通过、红色失败/取消/启动异常。
 
-- **A2 Qwen3.8**：14 条，9 绿 / 4 黄 / 1 红；12/25、12/27 Recipe 直通；12/28
-  Recipe 拉取 read timeout 后回退 SIT 通过（12/22、12/24 也各有一次超时/503）。
-  12/21 的 OTT 342.33 是异常高值。
-- **A3 DeepSeek-V4-Flash**：13 条，8 绿 / 3 黄 / 2 红；PR #27381 后 Recipe 在
-  12/27 继续直通；12/24 与 12/26 各一次基础设施失败（12/26 为节点端口
-  60000/60001 冲突），均无指标。
-- **A5 Qwen3.6**：16 条，3 绿 / 13 红；12/25 傍晚至 12/26 三次 Recipe 直通
-  （950DT，OTT 185–198），12/27–28 再次报 `QuantFlashAttn` EZ1009。12/25
+- **A2 Qwen3.8**：15 条，10 绿 / 4 黄 / 1 红；12/27、12/29 Recipe 直通（12/29
+  OTT 245.55），12/28 Recipe 拉取 read timeout 后回退 SIT 通过；12/22、12/24
+  也各有一次超时/503。12/21 的 OTT 342.33 是异常高值。
+- **A3 DeepSeek-V4-Flash**：14 条，8 绿 / 3 黄 / 3 红；PR #27381 后 Recipe 在
+  12/27 继续直通；12/29 出现与 12/26 同类的节点端口冲突（IP 10.0.2.108 的
+  60000–60002 被占用），Recipe/SIT 均无指标；12/24 为一次调度取消。
+- **A5 Qwen3.6**：17 条，3 绿 / 14 红；12/25 傍晚至 12/26 三次 Recipe 直通
+  （950DT，OTT 185–198），12/27–29 再次报 `QuantFlashAttn` EZ1009。12/25
   ops-transformer/FlashInfer 包刷新、12/26 回退与结果时间上相关，需继续确认；
   另有 scheduled 抢占取消未入表。
-- **A5 Qwen4 PD**：19 条，4 绿 / 15 红；#28094 重标定后，12/25 Daily 与
-  12/27 两轮 950DT Recipe 直通；12/26 一次 950DT 运行在
-  `aclnnGenericBlockSparseAttention` 上 dtype/format 失败（与包刷新窗口重合），
-  12/26 回退后恢复。更早的 950PR/950DT 失败仍以旧基线历史状态保留在 run 中。
+- **A5 Qwen4 PD**：21 条，6 绿 / 15 红；#28094 重标定后，12/25 Daily、12/27
+  两轮、12/28 Daily、12/29 Nightly 的 950DT Recipe 均通过（12/29 GPQA 87.88）；
+  12/26 一次 950DT 运行在 `aclnnGenericBlockSparseAttention` 上 dtype/format
+  失败（与包刷新窗口重合），12/26 回退后恢复。更早的 950PR/950DT 失败仍以旧
+  基线历史状态保留在 run 中。
 
 > 过时即改：每次刷新快照时，同步更新这一节、`references/snapshot-<date>.md` 和
 > `dashboard/README.md` 的当前快照段，或者至少新增一份带日期的 reference。
