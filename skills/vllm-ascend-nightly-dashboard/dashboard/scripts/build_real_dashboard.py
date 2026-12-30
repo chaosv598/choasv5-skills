@@ -621,6 +621,42 @@ RUN_SPECS += [
         "Recipe 直接通过（950DT，GPQA 89.9%，新基线）",
         trigger="Daily",
     ),
+    # ------------------------------------------------------ 2026-12-30 runs
+    _spec("qwen3.8-27b-w8a8-a2", "162623783362", "green", "Recipe 直接通过（OTT 240.24）"),
+    _spec("qwen3.8-27b-w8a8-a2", "162697789816", "green", "Recipe 直接通过（OTT 244.64）"),
+    _spec(
+        "deepseek-v4-flash-w8a8-a3",
+        "162623412522",
+        "yellow",
+        "Recipe 环境继承了 #29018 新增的 TP_SOCKET_IFNAME: $IFACE_NAME 等变量但未展开为实际网卡名，DP Gloo 初始化报 Unable to find address（1 failed）；回退 SIT 通过（OTT 294.75，GPQA 89.39%）",
+        action="检查 Recipe 渲染/启动对 $IFACE_NAME 的展开（#29018 引入），为 Recipe 路径补齐变量替换",
+        failure_class="recipe_env_config",
+        recipe_result="fail",
+        sit_result="pass",
+        phase="Recipe 失败 → SIT 回退通过",
+    ),
+    _spec(
+        "qwen3.6-27b-w8a8c8-a5",
+        "162905598083",
+        "red",
+        "QuantFlashAttn EZ1009：SoC ascend950 verification failed（Recipe 与回退 SIT 均失败）",
+        action="对比 12/25 成功镜像/节点；排查 fed-1 包/节点",
+        failure_class="cann_operator",
+        recipe_result="fail",
+        sit_result="fail",
+        phase="Recipe 失败 → SIT 失败",
+    ),
+    _spec(
+        "qwen4-35b-a3b-w4a8c8-a5-pd",
+        "162905599592",
+        "yellow",
+        "Recipe 多项性能/精度校验失败：decode_16k/128k OTT 2477/1179（基线 4723/2130）、TPOT20_16k TPOT 23.7ms > 20ms、TPOT20_128k OTT 1023（基线 1106）、GPQA=0.0；回退 SIT 通过（GPQA 87.88%）",
+        action="对比 12/29 Recipe 通过（cf2214b04）与同轮 SIT 通过；排查 3f890258（+72 commits）中 Qwen4/A5 性能相关改动（#27902、#29041、#28912、#29169 等）",
+        failure_class="perf_below_baseline",
+        recipe_result="fail",
+        sit_result="pass",
+        phase="Recipe 性能/精度校验失败 → SIT 回退通过",
+    ),
 ]
 
 CASE_LABELS = {
@@ -631,10 +667,10 @@ CASE_LABELS = {
 }
 
 CASE_NOTES = {
-    "qwen3.8-27b-w8a8-a2": "PR #23876 合入后：12/18 镜像未更新、Recipe 503；随后 Recipe 为主；12/22、12/28 Recipe 拉取 read timeout、12/24 Recipe 503 均回退 SIT 通过；12/25、12/27、12/29 Recipe 直通；12/21 OTT 342.33 异常高值（后续约 236–247）。",
-    "deepseek-v4-flash-w8a8-a3": "12/18、12/20 因 --kv-cache-dtype fp8 触发 A3 断言回退 SIT；PR #27381 改 auto 后，12/22 起 Recipe 直通（12/27 继续通过）；12/24、12/26、12/29 有基础设施失败（无指标），12/26 与 12/29 同类为节点端口冲突。",
-    "qwen3.6-27b-w8a8c8-a5": "12/19–24 持续 QuantFlashAttn EZ1009（Recipe 与 SIT 均失败）；12/25 傍晚–12/26 三次 Recipe 直通（950DT，OTT 185–198）；12/27–29 再次失败。12/25 包刷新、12/26 回退时间上相关，需确认；另有 scheduled 被抢占取消。",
-    "qwen4-35b-a3b-w4a8c8-a5-pd": "早期 950PR 运行 prefill_16k 不达标；#28094（12/24）重标定 1P1D 基线并关闭 SIT Decode static kernel 后，12/25 Daily、12/27 两轮、12/29 与 12/28 Daily 的 950DT Recipe 均直通；12/26 一次 GenericBlockSparseAttention dtype/format 失败（与包刷新窗口重合），回退后恢复。历史 run 仍按旧基线保留。",
+    "qwen3.8-27b-w8a8-a2": "PR #23876 合入后：12/18 镜像未更新、Recipe 503；随后 Recipe 为主；12/22、12/28 Recipe 拉取 read timeout、12/24 Recipe 503 均回退 SIT 通过；12/25、12/27、12/29、12/30 两轮 Recipe 直通（12/30 OTT 240.24 / 244.64）；12/21 OTT 342.33 异常高值（后续约 236–247）。",
+    "deepseek-v4-flash-w8a8-a3": "12/18、12/20 因 --kv-cache-dtype fp8 触发 A3 断言回退 SIT；PR #27381 改 auto 后，12/22 起 Recipe 直通（12/27 继续通过）；12/24、12/26、12/29 有基础设施失败（无指标），12/26 与 12/29 同类为节点端口冲突；12/30 Recipe 因 TP_SOCKET_IFNAME 未展开（$IFACE_NAME）在 DP Gloo 初始化失败，回退 SIT 通过（GPQA 89.39%）。",
+    "qwen3.6-27b-w8a8c8-a5": "12/19–24 持续 QuantFlashAttn EZ1009（Recipe 与 SIT 均失败）；12/25 傍晚–12/26 三次 Recipe 直通（950DT，OTT 185–198）；12/27–30 再次失败。12/25 包刷新、12/26 回退时间上相关，需确认；另有 scheduled 被抢占取消。",
+    "qwen4-35b-a3b-w4a8c8-a5-pd": "早期 950PR 运行 prefill_16k 不达标；#28094（12/24）重标定 1P1D 基线并关闭 SIT Decode static kernel 后，12/25 Daily、12/27 两轮、12/29 与 12/28 Daily 的 950DT Recipe 均直通；12/30 Recipe 多项 decode/TPOT 性能与 GPQA 校验失败，回退 SIT 通过；12/26 一次 GenericBlockSparseAttention dtype/format 失败（与包刷新窗口重合），回退后恢复。历史 run 仍按旧基线保留。",
 }
 
 EVENTS = [
@@ -833,7 +869,7 @@ def build(logs_dir: Path = DEFAULT_LOGS_DIR, allow_missing_logs: bool = False) -
             "repo": "vllm-project/vllm-ascend",
             "description": (
                 "Real runs from vllm-project/vllm-ascend main scheduled Nightly attempts plus "
-                "Qwen4 Daily attempts, 2026-12-18 ~ 2026-12-29 (Beijing), with Recipe vs SIT "
+                "Qwen4 Daily attempts, 2026-12-18 ~ 2026-12-30 (Beijing), with Recipe vs SIT "
                 "path, attempt chain, actual hardware and failure reasons from Actions logs."
             ),
             "refresh_url": base.get("source", {}).get("refresh_url"),
